@@ -1,7 +1,6 @@
 package main
 
 import (
-<<<<<<< HEAD
 	"log"
 	"os"
 
@@ -48,18 +47,4 @@ func main() {
 	if err != nil {
 		log.Fatalf("Server failed to run: %v", err)
 	}
-=======
-	"backend/config"
-	"backend/models"
-	"fmt"
-)
-
-func main() {
-
-	config.ConnectDB()
-
-	config.DB.AutoMigrate(&models.Devo{})
-
-	fmt.Println("Table Migration Successful .... Created")
->>>>>>> origin/main
 }

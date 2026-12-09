@@ -1,1 +1,32 @@
 .env
+
+
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node dependencies
+node_modules/
+
+# Build folders
+dist/
+build/
+
+# Logs
+*.log
+
+# Go compiled files
+*.exe
+*.dll
+*.test
+*.out
+
+# Editor files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db

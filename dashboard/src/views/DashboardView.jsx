@@ -37,11 +37,7 @@ export const DashboardView = ({
           api.getIssues(),
           api.getTrendingIssues(),
           api.getActivities(),
-<<<<<<< HEAD
           // api.getBookmarks(),
-=======
-          api.getBookmarks(),
->>>>>>> origin/main
         ]);
         setIssues(issuesData || []);
         setTrendingIssues(trendingData || []);

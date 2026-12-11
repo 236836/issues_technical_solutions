@@ -1,0 +1,21 @@
+[0;1;32m●[0m issues-backend.service - Issues Technical Solutions Go Backend
+     Loaded: loaded (]8;;file://hassan-dev/etc/systemd/system/issues-backend.service/etc/systemd/system/issues-backend.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Thu 2026-12-10 11:16:40 UTC; 6s ago
+   Main PID: 956271 (go)
+      Tasks: 12 (limit: 4653)
+     Memory: 84.7M (peak: 131.0M)
+        CPU: 3.749s
+     CGroup: /system.slice/issues-backend.service
+             ├─[0;38;5;245m956271 /usr/local/go/bin/go run .[0m
+             └─[0;38;5;245m956349 /tmp/go-build1701206278/b001/exe/backend[0m
+
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] DELETE /api/issues/:id           --> backend/controllers.DeleteIssue (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] GET    /api/categories           --> backend/controllers.ReadCategories (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] GET    /api/tags                 --> backend/controllers.ReadTags (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] POST   /api/bookmarks/:issueId   --> backend/controllers.AddBookmark (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] GET    /api/bookmarks            --> backend/controllers.GetBookmarks (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] DELETE /api/bookmarks/:issueId   --> backend/controllers.RemoveBookmark (4 handlers)
+Dec 10 11:16:43 hassan-dev go[956349]: 2026/12/10 11:16:43 Server starting on port 8082...
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Dec 10 11:16:43 hassan-dev go[956349]: Please check https://github.com/gin-gonic/gin/blob/master/docs/doc.md#dont-trust-all-proxies for details.
+Dec 10 11:16:43 hassan-dev go[956349]: [GIN-debug] Listening and serving HTTP on :8082

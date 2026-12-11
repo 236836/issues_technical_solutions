@@ -98,7 +98,7 @@ export const AdminPortalView = ({ currentUser, onSelectIssue }) => {
     loadAllAdminData();
   };
 
-  if (currentUser?.role !== "admin") {
+if (currentUser?.account_type !== "admin"){
     return (
       <div className="py-24 text-center space-y-3">
         <ShieldAlert className="w-12 h-12 text-rose-500 mx-auto" />

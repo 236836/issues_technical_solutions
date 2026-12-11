@@ -1,0 +1,21 @@
+[0;1;32m●[0m issues-backend.service - Issues Technical Solutions Go Backend
+     Loaded: loaded (]8;;file://hassan-dev/etc/systemd/system/issues-backend.service/etc/systemd/system/issues-backend.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Thu 2026-12-10 09:57:54 UTC; 1h 18min ago
+   Main PID: 947789 (go)
+      Tasks: 13 (limit: 4653)
+     Memory: 121.8M (peak: 171.7M)
+        CPU: 4.234s
+     CGroup: /system.slice/issues-backend.service
+             ├─[0;38;5;245m947789 /usr/local/go/bin/go run .[0m
+             └─[0;38;5;245m947847 /tmp/go-build1031447886/b001/exe/backend[0m
+
+Dec 10 10:47:25 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:47:25 | 200 | 849.769µs |       127.0.0.1 | GET      "/api/bookmarks"
+Dec 10 10:47:25 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:47:25 | 200 | 679.907µs |       127.0.0.1 | GET      "/api/issues"
+Dec 10 10:47:59 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:47:59 | 200 |   2.64ms |       127.0.0.1 | DELETE   "/api/bookmarks/1"
+Dec 10 10:47:59 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:47:59 | 200 | 708.123µs |       127.0.0.1 | GET      "/api/bookmarks"
+Dec 10 10:48:00 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:00 | 200 | 852.067µs |       127.0.0.1 | GET      "/api/issues"
+Dec 10 10:48:01 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:01 | 200 |   1.35ms |       127.0.0.1 | GET      "/api/issues"
+Dec 10 10:48:01 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:01 | 200 | 743.88µs |       127.0.0.1 | GET      "/api/bookmarks"
+Dec 10 10:48:01 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:01 | 200 |    1.5ms |       127.0.0.1 | GET      "/api/issues"
+Dec 10 10:48:01 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:01 | 200 | 604.512µs |       127.0.0.1 | GET      "/api/bookmarks"
+Dec 10 10:48:08 hassan-dev go[947847]: [GIN] 2026/12/10 - 10:48:08 | 200 |   3.41ms |       127.0.0.1 | POST     "/api/issues"

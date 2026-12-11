@@ -122,7 +122,6 @@ export function EditIssueModal({ isOpen, onClose, issue, onIssueUpdated, categor
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="">Select Category</option>
-<<<<<<< HEAD
                   <select
                   name="category"
                   value={formData.categoryId}
@@ -139,11 +138,6 @@ export function EditIssueModal({ isOpen, onClose, issue, onIssueUpdated, categor
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))} */}
 
-=======
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
->>>>>>> origin/main
                 </select>
               </div>
 

@@ -115,12 +115,8 @@ export const IssueCard = ({
             }}
             className="text-xs font-medium px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-zinc-700/60"
           >
-<<<<<<< HEAD
             {/* {issue.categoryId || "" ("cat-", "")}   Wrong line and screen blackish , it's solution is                                 */}
             {(issue.categoryId || "" ).replace("cat-", "")}
-=======
-            {issue.categoryId.replace("cat-", "")}
->>>>>>> origin/main
           </span>
           {issue.duplicateOfId && (
             <span className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">

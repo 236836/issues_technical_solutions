@@ -10,6 +10,7 @@ type Devo struct {
 	Password   string    `json:"-"`
 	Bio        string    `json:"bio"`
 	Role       string    `json:"role"`
+AccountType string    `json:"account_type" gorm:"not null;default:user"`
 	Reputation int       `json:"reputation"`
 	CreatedAt  time.Time `json:"createdAt"`
 }

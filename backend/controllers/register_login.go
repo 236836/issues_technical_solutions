@@ -47,7 +47,8 @@ func Register(c *gin.Context) {
 		Password:   string(hashedPassword),
 		Bio:        input.Bio,
 		Role:       "Full Stack Developer",
-		Reputation: 10,
+		AccountType: "user",	
+	Reputation: 10,
 		CreatedAt:  time.Now(),
 	}
 
@@ -67,6 +68,7 @@ func Register(c *gin.Context) {
 			"email":      newDevo.Email,
 			"bio":        newDevo.Bio,
 			"role":       newDevo.Role,
+			"account_type": newDevo.AccountType,
 			"reputation": newDevo.Reputation,
 		},
 	})
@@ -102,6 +104,7 @@ func Login(c *gin.Context) {
 	// Create JWT token
 	tokenClaims := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub": devo.ID,
+		 "account_type": devo.AccountType,
 		"exp": time.Now().Add(time.Hour * 72).Unix(),
 	})
 
@@ -121,6 +124,7 @@ func Login(c *gin.Context) {
 			"email":      devo.Email,
 			"bio":        devo.Bio,
 			"role":       devo.Role,
+			"account_type": devo.AccountType,
 			"reputation": devo.Reputation,
 		},
 	})

@@ -16,7 +16,7 @@ export const Sidebar = ({
   currentUser,
   bookmarkCount = 0,
 }) => {
-  const isAdmin = currentUser?.role === "admin";
+ const isAdmin = currentUser?.account_type === "admin";
 
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -35,6 +35,25 @@ export const Sidebar = ({
 
   return (
     <aside className="w-full md:w-64 shrink-0">
+      <div className="mb-4 p-4 rounded-xl bg-zinc-950 border border-zinc-800">
+  <div className="flex items-center justify-between gap-2">
+    <span className="text-sm font-semibold text-white">
+      {currentUser?.username || "Developer"}
+    </span>
+
+    <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+      currentUser?.account_type === "admin"
+        ? "bg-amber-100 text-amber-700"
+        : "bg-indigo-100 text-indigo-700"
+    }`}>
+      {currentUser?.account_type === "admin" ? "ADMIN" : "USER"}
+    </span>
+  </div>
+
+  <p className="text-xs text-zinc-400 mt-2">
+    {currentUser?.email}
+  </p>
+</div>
       <div className="md:sticky md:top-20 space-y-4 md:space-y-6">
         {/* Main Navigation */}
         <div className="bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl p-2.5 sm:p-3 shadow-xs dark:shadow-none">
@@ -114,28 +133,36 @@ export const Sidebar = ({
         )}
 
         {/* Quick Reputation Card for Active User */}
-        {currentUser && (
-          <div className="hidden sm:block bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 text-xs space-y-2 shadow-xs dark:shadow-none">
-            <div className="flex items-center justify-between text-slate-600 dark:text-zinc-400">
-              <span>Your Developer Standing</span>
-              <span className="text-amber-600 dark:text-amber-400 font-bold font-mono">
-                Rank #2
-              </span>
-            </div>
-            <div className="w-full bg-slate-200 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-indigo-500 to-amber-400 h-full rounded-full"
-                style={{
-                  width: `${Math.min(100, (currentUser.reputation / 1000) * 100)}%`,
-                }}
-              />
-            </div>
-            <div className="flex justify-between text-[11px] text-slate-500 dark:text-zinc-500">
-              <span>{currentUser.reputation} Points</span>
-              <span>Next tier: 1000</span>
-            </div>
-          </div>
-        )}
+      {/* User Account Information */}
+{currentUser && (
+  <div className="hidden sm:block bg-slate-50 dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+
+    <div className="flex items-center justify-between">
+      <span className="text-sm font-semibold text-slate-700 dark:text-white">
+        {currentUser.username}
+      </span>
+
+      <span
+        className={`px-2 py-1 rounded-full text-xs font-bold ${
+          isAdmin
+            ? "bg-amber-100 text-amber-700"
+            : "bg-indigo-100 text-indigo-700"
+        }`}
+      >
+        {isAdmin ? "ADMIN" : "USER"}
+      </span>
+    </div>
+
+    <div className="text-xs text-slate-500 dark:text-zinc-400">
+      {currentUser.role}
+    </div>
+
+    <div className="text-xs text-slate-500 dark:text-zinc-400">
+      Reputation: {currentUser.reputation} Points
+    </div>
+
+  </div>
+)}
       </div>
     </aside>
   );

@@ -67,17 +67,30 @@ func AddBookmark(c *gin.Context) {
 
 	issueID, err := strconv.Atoi(c.Param("issueId"))
 	if err != nil || issueID <= 0 {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid issue ID",
-		})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid issue ID"})
 		return
 	}
 
 	var issue models.Issue
 
 	if err := config.DB.First(&issue, issueID).Error; err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Issue not found",
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	visibility := strings.ToLower(strings.TrimSpace(issue.Visibility))
+
+	// Only public issues or the user's own private issues can be bookmarked.
+	if visibility == "private" && issue.UserID != userID {
+		c.JSON(http.StatusForbidden, gin.H{
+			"error": "You cannot bookmark another developer's private issue",
+		})
+		return
+	}
+
+	if visibility != "public" && visibility != "private" {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Issue has an invalid visibility setting",
 		})
 		return
 	}
@@ -105,26 +118,52 @@ func AddBookmark(c *gin.Context) {
 	})
 }
 
-// Get logged-in user's bookmarks
+// Get public and private bookmarks separately
 func GetBookmarks(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
 		return
 	}
 
-	var bookmarks []models.Bookmark
+	var publicBookmarks []models.Issue
+	var privateBookmarks []models.Issue
 
-	result := config.DB.Where("user_id = ?", userID).Find(&bookmarks)
+	// Public issues bookmarked by this user
+	publicResult := config.DB.
+		Model(&models.Issue{}).
+		Joins("JOIN bookmarks ON bookmarks.issue_id = issues.id").
+		Where("bookmarks.user_id = ? AND LOWER(issues.visibility) = ?", userID, "public").
+		Find(&publicBookmarks)
 
-	if result.Error != nil {
+	if publicResult.Error != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": result.Error.Error(),
+			"error": publicResult.Error.Error(),
+		})
+		return
+	}
+
+	// Only this user's own private issues that they bookmarked
+	privateResult := config.DB.
+		Model(&models.Issue{}).
+		Joins("JOIN bookmarks ON bookmarks.issue_id = issues.id").
+		Where(
+			"bookmarks.user_id = ? AND issues.user_id = ? AND LOWER(issues.visibility) = ?",
+			userID,
+			userID,
+			"private",
+		).
+		Find(&privateBookmarks)
+
+	if privateResult.Error != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": privateResult.Error.Error(),
 		})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"bookmarks": bookmarks,
+		"public_bookmarks":  publicBookmarks,
+		"private_bookmarks": privateBookmarks,
 	})
 }
 

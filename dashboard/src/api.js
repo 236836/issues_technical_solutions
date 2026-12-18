@@ -1,151 +1,151 @@
 
-// One URL variable for the entire backend
+import axios from "axios";
+
 const API_BASE_URL = "/api";
 
-// Common headers for requests that need authentication
 function getAuthHeaders() {
   return {
     "Content-Type": "application/json",
-    "Authorization": `Bearer ${localStorage.getItem("token")}`,
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
   };
 }
 
+async function request(url, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${url}`, {
+    ...options,
+    headers: {
+      ...getAuthHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
+}
+
+// Public categories
+export const getCategories = async () => {
+  const response = await axios.get(`${API_BASE_URL}/categories`);
+  return response.data;
+};
+
 export const api = {
-  // Check backend connection
   async checkHealth() {
     try {
       const response = await fetch(`${API_BASE_URL}/health`);
-
-      if (response.ok) {
-        return await response.json();
-      }
-
+      if (response.ok) return await response.json();
       return null;
-    } catch (err) {
+    } catch {
       return null;
     }
   },
 
-  // Register user
   async register(userData) {
     const response = await fetch(`${API_BASE_URL}/register`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(userData),
     });
 
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to register");
-    }
-
+    if (!response.ok) throw new Error(data.error || "Failed to register");
     return data;
   },
 
-  // Login user
   async login(credentials) {
     const response = await fetch(`${API_BASE_URL}/login`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(credentials),
     });
 
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to login");
-    }
-
+    if (!response.ok) throw new Error(data.error || "Failed to login");
     return data;
   },
 
-  // Create issue
   async createIssue(issueData) {
-    const response = await fetch(`${API_BASE_URL}/issues`, {
+    return request("/issues", {
       method: "POST",
-      headers: getAuthHeaders(),
       body: JSON.stringify(issueData),
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to create issue");
-    }
-
-    return data;
   },
 
-  // Get all issues
-  async getIssues() {
-    const response = await fetch(`${API_BASE_URL}/issues`, {
-      method: "GET",
-      headers: getAuthHeaders(),
+  async updateIssue(issueId, issueData) {
+    return request(`/issues/${issueId}`, {
+      method: "PUT",
+      body: JSON.stringify(issueData),
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to get issues");
-    }
-
-    return data;
   },
-  // Add issue to bookmarks
-async addBookmark(issueId) {
-  const response = await fetch(`${API_BASE_URL}/bookmarks/${issueId}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  });
 
-  const data = await response.json();
+  async deleteIssue(issueId) {
+    return request(`/issues/${issueId}`, { method: "DELETE" });
+  },
 
-  if (!response.ok) {
-    throw new Error(data.error || "Failed to bookmark issue");
-  }
+  async getIssues() {
+    return request("/issues");
+  },
 
-  return data;
-},
+  async addBookmark(issueId) {
+    return request(`/bookmarks/${issueId}`, { method: "POST" });
+  },
 
-// Get logged-in user's bookmarks
-async getBookmarks() {
-  const response = await fetch(`${API_BASE_URL}/bookmarks`, {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  });
+  async getBookmarks() {
+    return request("/bookmarks");
+  },
 
-  const data = await response.json();
+  async getPublicBookmarks() {
+    const data = await this.getBookmarks();
+    return data.public_bookmarks || [];
+  },
 
-  if (!response.ok) {
-    throw new Error(data.error || "Failed to get bookmarks");
-  }
+  async getMyBookmarks() {
+    const data = await this.getBookmarks();
+    return data.private_bookmarks || [];
+  },
 
-  return data;
-},
+  async removeBookmark(issueId) {
+    return request(`/bookmarks/${issueId}`, { method: "DELETE" });
+  },
 
-// Remove issue from bookmarks
-async removeBookmark(issueId) {
-  const response = await fetch(`${API_BASE_URL}/bookmarks/${issueId}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  });
+  // ADMIN METHODS
 
-  const data = await response.json();
+  async getAdminStats() {
+    return request("/admin/stats");
+  },
 
-  if (!response.ok) {
-    throw new Error(data.error || "Failed to remove bookmark");
-  }
+  async getUsers() {
+    return request("/admin/users");
+  },
 
-  return data;
-},
+  async getCategories() {
+    return request("/categories");
+  },
+
+  async createCategory(categoryData) {
+    return request("/admin/categories", {
+      method: "POST",
+      body: JSON.stringify(categoryData),
+    });
+  },
+
+  async getTags() {
+    return request("/tags");
+  },
+
+  async createTag(tagData) {
+    return request("/admin/tags", {
+      method: "POST",
+      body: JSON.stringify(tagData),
+    });
+  },
+
+  async getAdminAnalytics() {
+    return request("/admin/analytics");
+  },
 };

@@ -9,6 +9,7 @@ import CategoriesView from "../views/CategoriesView";
 import BookmarksView from "../views/BookmarksView";
 import IssueDetailView from "../views/IssueDetailView";
 import ProfileView from "../views/ProfileView";
+import MyIssuesView from "../views/MyIssuesView";
 
 import {
   LayoutDashboard,
@@ -17,16 +18,19 @@ import {
   Bookmark,
   User,
   ShieldCheck,
-  Plus,
   ArrowRight,
+  ClipboardList,
 } from "lucide-react";
 
 export default function Home({ onLogout }) {
   const [currentView, setCurrentView] = useState("issues");
+  const [previousView, setPreviousView] = useState("issues");
+
   const [selectedIssueId, setSelectedIssueId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // Get logged-in user
   const currentUser = (() => {
     try {
       return JSON.parse(localStorage.getItem("user") || "null");
@@ -35,19 +39,98 @@ export default function Home({ onLogout }) {
     }
   })();
 
-  const isAdmin = currentUser?.account_type === "admin";
+  const isAdmin =
+    String(currentUser?.account_type || "").toLowerCase() === "admin";
 
+  // Open selected issue
   function handleSelectIssue(id) {
+    setPreviousView(currentView);
     setSelectedIssueId(id);
     setCurrentView("issue_detail");
   }
 
+  // Open selected category
   function handleSelectCategory(categoryName) {
     setSelectedCategory(categoryName);
     setCurrentView("issues");
   }
 
+  // Main page content
   function renderMainContent() {
+    // Dashboard
+    if (currentView === "dashboard") {
+      return (
+        <div className="space-y-6">
+          <div className="p-8 rounded-2xl bg-gradient-to-r from-indigo-950 to-zinc-950 border border-zinc-800">
+            <h1 className="text-3xl font-bold text-white">
+              Developer Dashboard
+            </h1>
+
+            <p className="text-sm text-zinc-400 mt-2">
+              Log issues, track fixes, and solve problems together.
+            </p>
+          </div>
+
+          {/* Dashboard Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            {/* Browse Issues */}
+            <button
+              onClick={() => setCurrentView("issues")}
+              className="group text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 hover:border-indigo-500 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-300"
+            >
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-semibold text-white group-hover:text-indigo-400">
+                  Browse Issues
+                </span>
+                <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-indigo-400" />
+              </div>
+
+              <p className="text-xs text-zinc-400 mt-2">
+                View and search developer problems.
+              </p>
+            </button>
+
+            {/* Categories */}
+            <button
+              onClick={() => setCurrentView("categories")}
+              className="group text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 hover:border-indigo-500 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-300"
+            >
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-semibold text-white group-hover:text-indigo-400">
+                  Categories
+                </span>
+                <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-indigo-400" />
+              </div>
+
+              <p className="text-xs text-zinc-400 mt-2">
+                Explore issue categories.
+              </p>
+            </button>
+
+            {/* Saved Bookmarks */}
+            <button
+              onClick={() => setCurrentView("bookmarks")}
+              className="group text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900 hover:border-indigo-500 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-300"
+            >
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-semibold text-white group-hover:text-indigo-400">
+                  Saved Bookmarks
+                </span>
+                <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-indigo-400" />
+              </div>
+
+              <p className="text-xs text-zinc-400 mt-2">
+                Open all your saved issues.
+              </p>
+            </button>
+
+          </div>
+        </div>
+      );
+    }
+
+    // All Issues
     if (currentView === "issues") {
       return (
         <IssuesListView
@@ -58,124 +141,96 @@ export default function Home({ onLogout }) {
       );
     }
 
-    if (currentView === "categories") {
+    // My Issues
+    if (currentView === "my-issues") {
       return (
-        <CategoriesView onSelectCategory={handleSelectCategory} />
+        <MyIssuesView
+          currentUser={currentUser}
+          onSelectIssue={handleSelectIssue}
+        />
       );
     }
 
-    if (currentView === "bookmarks") {
+    // Categories
+    if (currentView === "categories") {
+      return (
+        <CategoriesView
+          onSelectCategory={handleSelectCategory}
+        />
+      );
+    }
+
+    // All Bookmarks
+    if (currentView === "bookmarks" || currentView === "my_bookmarks") {
       return (
         <BookmarksView
+          currentUser={currentUser}
           onSelectIssue={handleSelectIssue}
           onBrowseIssues={() => setCurrentView("issues")}
         />
       );
     }
 
+    // Issue Details
     if (currentView === "issue_detail") {
       return (
         <IssueDetailView
           issueId={selectedIssueId}
-          onBack={() => setCurrentView("issues")}
+          currentUser={currentUser}
+          onBack={() => setCurrentView(previousView)}
         />
       );
     }
 
+    // Developer Profile
     if (currentView === "profile") {
-      return <ProfileView onLogout={onLogout} />;
+      return (
+        <ProfileView
+          currentUser={currentUser}
+          userId={currentUser?.id ?? currentUser?.ID}
+          onSelectIssue={handleSelectIssue}
+        />
+      );
     }
 
+    // Admin Control Center
     if (currentView === "admin" && isAdmin) {
       return (
-
-        
         <div className="p-6 bg-zinc-950 border border-zinc-800 rounded-2xl">
-          <AdminPortalView
-      currentUser={currentUser}
-      onSelectIssue={handleSelectIssue}
-    />
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-7 h-7 text-amber-400" />
+
             <h1 className="text-2xl font-bold text-white">
               Admin Control Center
             </h1>
           </div>
 
-          <p className="text-sm text-zinc-400">
-            Welcome, {currentUser?.username}. You are logged in as an administrator.
+          <p className="text-sm text-zinc-400 mb-5">
+            Welcome, {currentUser?.username || "Admin"}.
+            You are logged in as an administrator.
           </p>
 
-          <p className="text-xs text-zinc-500 mt-3">
-            Admin management features can be added here.
-          </p>
+          <AdminPortalView
+            currentUser={currentUser}
+            onSelectIssue={handleSelectIssue}
+          />
         </div>
       );
     }
 
+    // Fallback
     return (
-      <div className="space-y-6">
+      <div className="p-6 rounded-2xl bg-zinc-950 border border-zinc-800">
+        <h2 className="text-xl font-bold text-white">
+          Page not found
+        </h2>
 
-        <div className="p-8 rounded-2xl bg-gradient-to-r from-indigo-950 to-zinc-950 border border-zinc-800">
-          <h1 className="text-3xl font-bold text-white">
-            Developer Dashboard
-          </h1>
-
-          <p className="text-sm text-zinc-400 mt-2">
-            Track bugs, monitor resolutions, and collaborate on technical solutions.
-          </p>
-
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="mt-5 flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
-          >
-            <Plus className="w-4 h-4" />
-            New Issue
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-          <button
-            onClick={() => setCurrentView("issues")}
-            className="text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900"
-          >
-            <div className="flex justify-between">
-              <span className="text-sm font-semibold">Browse Issues</span>
-              <ArrowRight className="w-4 h-4" />
-            </div>
-            <p className="text-xs text-zinc-400 mt-2">
-              View and search developer problems.
-            </p>
-          </button>
-
-          <button
-            onClick={() => setCurrentView("categories")}
-            className="text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900"
-          >
-            <div className="flex justify-between">
-              <span className="text-sm font-semibold">Categories</span>
-              <ArrowRight className="w-4 h-4" />
-            </div>
-            <p className="text-xs text-zinc-400 mt-2">
-              Explore issue categories.
-            </p>
-          </button>
-
-          <button
-            onClick={() => setCurrentView("bookmarks")}
-            className="text-left p-5 rounded-xl bg-zinc-950 border border-zinc-800 hover:bg-zinc-900"
-          >
-            <div className="flex justify-between">
-              <span className="text-sm font-semibold">Saved Bookmarks</span>
-              <ArrowRight className="w-4 h-4" />
-            </div>
-            <p className="text-xs text-zinc-400 mt-2">
-              Open your saved issues.
-            </p>
-          </button>
-
-        </div>
+        <button
+          onClick={() => setCurrentView("issues")}
+          className="mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white"
+        >
+          Back to Issues
+        </button>
       </div>
     );
   }
@@ -183,29 +238,36 @@ export default function Home({ onLogout }) {
   return (
     <div className="min-h-screen bg-black text-zinc-100 flex flex-col">
 
+      {/* Header */}
       <Header
         onLogout={onLogout}
         onOpenNewIssueModal={() => setIsModalOpen(true)}
-        onNavigate={(view) => setCurrentView(view)}
+        onNavigate={(view) =>
+          setCurrentView(
+            view === "my_bookmarks" ? "bookmarks" : view
+          )
+        }
       />
 
       <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 gap-6">
 
+        {/* Sidebar */}
         <aside className="w-56 shrink-0 hidden md:block">
 
           {/* Account Information */}
           <div className="mb-4 p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-white">
                 {currentUser?.username || "Developer"}
               </span>
 
-              <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                isAdmin
-                  ? "bg-amber-100 text-amber-700"
-                  : "bg-indigo-100 text-indigo-700"
-              }`}>
+              <span
+                className={`px-2 py-1 rounded-full text-xs font-bold ${
+                  isAdmin
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-indigo-100 text-indigo-700"
+                }`}
+              >
                 {isAdmin ? "ADMIN" : "USER"}
               </span>
             </div>
@@ -215,6 +277,7 @@ export default function Home({ onLogout }) {
             </p>
           </div>
 
+          {/* Navigation */}
           <nav className="space-y-1.5 sticky top-24">
 
             <button
@@ -245,6 +308,18 @@ export default function Home({ onLogout }) {
             </button>
 
             <button
+              onClick={() => setCurrentView("my-issues")}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
+                currentView === "my-issues"
+                  ? "bg-indigo-600 text-white"
+                  : "text-zinc-400 hover:bg-zinc-900"
+              }`}
+            >
+              <ClipboardList className="w-4 h-4" />
+              My Issues
+            </button>
+
+            <button
               onClick={() => setCurrentView("categories")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
                 currentView === "categories"
@@ -256,6 +331,7 @@ export default function Home({ onLogout }) {
               Categories
             </button>
 
+            {/* Single Bookmarks Option */}
             <button
               onClick={() => setCurrentView("bookmarks")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
@@ -268,6 +344,7 @@ export default function Home({ onLogout }) {
               Bookmarks
             </button>
 
+            {/* Admin */}
             {isAdmin && (
               <button
                 onClick={() => setCurrentView("admin")}
@@ -282,6 +359,7 @@ export default function Home({ onLogout }) {
               </button>
             )}
 
+            {/* Profile */}
             <div className="pt-4 border-t border-zinc-800">
               <button
                 onClick={() => setCurrentView("profile")}
@@ -292,19 +370,21 @@ export default function Home({ onLogout }) {
                 }`}
               >
                 <User className="w-4 h-4" />
-                Developer Profile
+                Profile
               </button>
             </div>
 
           </nav>
         </aside>
 
+        {/* Main Content */}
         <main className="flex-1 min-w-0">
           {renderMainContent()}
         </main>
 
       </div>
 
+      {/* New Issue Modal */}
       <NewIssueModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

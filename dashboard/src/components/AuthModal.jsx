@@ -1,11 +1,22 @@
+
 import React, { useState } from "react";
 import { api } from "../api";
-import { X, LogIn, UserPlus, Lock, Mail, User, AlignLeft } from "lucide-react";
+import {
+  X,
+  LogIn,
+  UserPlus,
+  Lock,
+  Mail,
+  User,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
 export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
-  const [mode, setMode] = useState("login"); // 'login' | 'signup'
+  const [mode, setMode] = useState("login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     identifier: "",
@@ -19,7 +30,10 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   if (!isOpen) return null;
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
     setError("");
   };
 
@@ -30,55 +44,135 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
     try {
       let response;
+
       if (mode === "login") {
         if (!formData.identifier || !formData.password) {
-          throw new Error("Please enter your email/username and password.");
+          throw new Error(
+            "Please enter your email/username and password."
+          );
         }
-        response = await api.login(formData.identifier, formData.password);
+
+        response = await api.login(
+          formData.identifier,
+          formData.password
+        );
       } else {
-        if (!formData.name || !formData.username || !formData.email || !formData.password) {
+        if (
+          !formData.name ||
+          !formData.username ||
+          !formData.email ||
+          !formData.password
+        ) {
           throw new Error("Please fill in all required fields.");
         }
+
         response = await api.register(formData);
       }
 
       onAuthSuccess(response.user);
       onClose();
     } catch (err) {
-      setError(err.message || "Authentication failed. Please check your details.");
+      setError(
+        err.message ||
+          "Authentication failed. Please check your details."
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // Password field with visible eye toggle
+  const renderPasswordField = () => (
+    <div className="w-full">
+      <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        Password {mode === "signup" && "*"}
+      </label>
+
+      <div className="relative w-full">
+        <Lock className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+        <input
+          type={showPassword ? "text" : "password"}
+          name="password"
+          value={formData.password}
+          onChange={handleChange}
+          placeholder="Password"
+          autoComplete={
+            mode === "login"
+              ? "current-password"
+              : "new-password"
+          }
+          required
+          className="block w-full rounded-lg border border-slate-300 bg-slate-50 py-3 pl-10 pr-14 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        />
+
+        <button
+          type="button"
+          onClick={() =>
+            setShowPassword((previous) => !previous)
+          }
+          aria-label={
+            showPassword ? "Hide password" : "Show password"
+          }
+          title={showPassword ? "Hide password" : "Show password"}
+          className="absolute right-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-slate-600 bg-slate-800 text-white shadow-sm hover:bg-indigo-600"
+        >
+          {showPassword ? (
+            <EyeOff
+              size={20}
+              strokeWidth={2.5}
+              className="block"
+            />
+          ) : (
+            <Eye
+              size={20}
+              strokeWidth={2.5}
+              className="block"
+            />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden transition-all">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]">
+
         {/* Header Tabs */}
         <div className="flex border-b border-slate-200 dark:border-slate-800">
           <button
             type="button"
-            onClick={() => { setMode("login"); setError(""); }}
-            className={`flex-1 py-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            onClick={() => {
+              setMode("login");
+              setError("");
+              setShowPassword(false);
+            }}
+            className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-4 text-sm font-semibold transition-colors ${
               mode === "login"
-                ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20"
+                ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-400 dark:bg-indigo-950/20 dark:text-indigo-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <LogIn className="w-4 h-4" /> Sign In
+            <LogIn className="h-4 w-4" />
+            Sign In
           </button>
 
           <button
             type="button"
-            onClick={() => { setMode("signup"); setError(""); }}
-            className={`flex-1 py-4 text-sm font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            onClick={() => {
+              setMode("signup");
+              setError("");
+              setShowPassword(false);
+            }}
+            className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-4 text-sm font-semibold transition-colors ${
               mode === "signup"
-                ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20"
+                ? "border-indigo-600 bg-indigo-50/50 text-indigo-600 dark:border-indigo-400 dark:bg-indigo-950/20 dark:text-indigo-400"
                 : "border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <UserPlus className="w-4 h-4" /> Create Account
+            <UserPlus className="h-4 w-4" />
+            Create Account
           </button>
 
           <button
@@ -86,147 +180,127 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             onClick={onClose}
             className="p-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 p-6">
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 dark:bg-red-950/30 dark:text-red-400 border border-red-200 dark:border-red-900/50 rounded-lg">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
               {error}
             </div>
           )}
 
           {mode === "login" ? (
             <>
+              {/* Email or Username */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Email or Username
                 </label>
+
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                   <input
                     type="text"
                     name="identifier"
                     value={formData.identifier}
                     onChange={handleChange}
-                    placeholder="ahmed@example.com or ahmedkhan"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Email or username"
+                    autoComplete="username"
+                    required
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
+              {/* Login Password */}
+              {renderPasswordField()}
             </>
           ) : (
             <>
+              {/* Full Name and Username */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Full Name *
                   </label>
+
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Ahmed Khan"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Full Name"
+                    autoComplete="name"
+                    required
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Username *
                   </label>
+
                   <input
                     type="text"
                     name="username"
                     value={formData.username}
                     onChange={handleChange}
-                    placeholder="ahmedkhan"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Username"
+                    autoComplete="username"
+                    required
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
+              {/* Email */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Email *
                 </label>
+
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="ahmed@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Email address"
+                    autoComplete="email"
+                    required
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                  Password *
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                  Bio / Title
-                </label>
-                <div className="relative">
-                  <AlignLeft className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-                  <textarea
-                    name="bio"
-                    value={formData.bio}
-                    onChange={handleChange}
-                    rows="2"
-                    placeholder="Full-Stack Developer"
-                    className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                  />
-                </div>
-              </div>
+              {/* Register Password */}
+              {renderPasswordField()}
             </>
           )}
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-md transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 font-medium text-white shadow-md transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
-            {loading ? "Processing..." : mode === "login" ? "Sign In" : "Register Account"}
+            {loading
+              ? "Processing..."
+              : mode === "login"
+                ? "Sign In"
+                : "Register Account"}
           </button>
         </form>
       </div>
     </div>
   );
 }
+
+export default AuthModal;

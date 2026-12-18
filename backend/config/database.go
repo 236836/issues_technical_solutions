@@ -45,6 +45,7 @@ func ConnectDB() {
 	// Create database tables automatically
 	err = DB.AutoMigrate(
 		&models.Issue{},
+		&models.Category{},
 	)
 
 	if err != nil {

@@ -1,108 +1,56 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
 
-const STORAGE_KEY = "devresolve-theme";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 const ThemeContext = createContext(null);
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setThemeState] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === "light" || stored === "dark" || stored === "system") {
-        return stored;
-      }
-    } catch {
-      // Fallback if localStorage is restricted
-    }
-    return "system";
-  });
-
-  const [resolvedTheme, setResolvedTheme] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === "dark" || stored === "light") return stored;
-    } catch {}
-
-    if (typeof window !== "undefined") {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    return "dark";
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("devresolve-theme") || "system";
   });
 
   useEffect(() => {
-    const updateTheme = () => {
-      let activeTheme;
-      if (theme === "system") {
-        const systemPrefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)"
-        ).matches;
-        activeTheme = systemPrefersDark ? "dark" : "light";
-      } else {
-        activeTheme = theme;
-      }
+    const systemTheme = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    );
 
-      setResolvedTheme(activeTheme);
+    const applyTheme = () => {
+      const isDark =
+        theme === "dark" ||
+        (theme === "system" && systemTheme.matches);
 
-      const root = document.documentElement;
-      if (activeTheme === "dark") {
-        root.classList.add("dark");
-        root.classList.remove("light");
-        root.style.colorScheme = "dark";
-      } else {
-        root.classList.remove("dark");
-        root.classList.add("light");
-        root.style.colorScheme = "light";
-      }
+      document.documentElement.classList.toggle("dark", isDark);
     };
 
-    updateTheme();
+    localStorage.setItem("devresolve-theme", theme);
+    applyTheme();
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      if (theme === "system") {
-        updateTheme();
-      }
-    };
+    if (theme === "system") {
+      systemTheme.addEventListener("change", applyTheme);
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+      return () => {
+        systemTheme.removeEventListener("change", applyTheme);
+      };
+    }
   }, [theme]);
 
-  const setTheme = (newTheme) => {
-    setThemeState(newTheme);
-    try {
-      localStorage.setItem(STORAGE_KEY, newTheme);
-    } catch (e) {
-      console.warn("Unable to persist theme to localStorage", e);
-    }
-  };
-
-  const toggleTheme = () => {
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-  };
-
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        resolvedTheme,
-        isDark: resolvedTheme === "dark",
-        setTheme,
-        toggleTheme,
-      }}
-    >
+    <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
-};
+}
 
-export const useTheme = () => {
+export function useTheme() {
   const context = useContext(ThemeContext);
+
   if (!context) {
-    throw new Error("useTheme must be used within a ThemeProvider");
+    throw new Error("useTheme must be used inside ThemeProvider");
   }
+
   return context;
-};
+}

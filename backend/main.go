@@ -27,6 +27,8 @@ func main() {
 	err = config.DB.AutoMigrate(
 		&models.Devo{},
 		&models.Bookmark{},
+		&models.Issue{},
+		&models.Tag{},
 	)
 
 	if err != nil {

@@ -28,7 +28,7 @@ func SetupRoutes(router *gin.Engine) {
 
 	api := router.Group("/api")
 	{
-		// home
+		// Home
 		api.GET("/home", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				"status":  "connected",
@@ -47,11 +47,20 @@ func SetupRoutes(router *gin.Engine) {
 		api.DELETE("/issues/:id", controllers.DeleteIssue)
 
 		// Categories and Tags
-		api.GET("/categories", controllers.ReadCategories)
+		api.GET("/categories", controllers.GetCategories)
+		api.POST("/admin/categories", controllers.CreateCategory)
+
 		api.GET("/tags", controllers.ReadTags)
-		//BookMarks
+		api.POST("/admin/tags", controllers.CreateTag)
+
+		// Bookmarks
 		api.POST("/bookmarks/:issueId", controllers.AddBookmark)
 		api.GET("/bookmarks", controllers.GetBookmarks)
 		api.DELETE("/bookmarks/:issueId", controllers.RemoveBookmark)
+
+		// Admin
+		api.GET("/admin/users", controllers.GetAdminUsers)
+		api.GET("/admin/stats", controllers.GetAdminStats)
+		api.GET("/admin/analytics", controllers.GetAdminAnalytics)
 	}
 }

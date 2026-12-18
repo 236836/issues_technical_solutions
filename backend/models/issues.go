@@ -1,3 +1,4 @@
+
 package models
 
 import "gorm.io/gorm"
@@ -5,6 +6,11 @@ import "gorm.io/gorm"
 type Issue struct {
 	gorm.Model
 
+	// Issue Owner
+	UserID     uint   `json:"user_id" gorm:"index"`
+	Visibility string `json:"visibility" gorm:"not null;default:public;index" binding:"omitempty,oneof=public private"`
+
+	// Basic Issue Information
 	Issue_Title          string `json:"issue_title" binding:"required,min=5,max=150"`
 	Category             string `json:"category" binding:"required"`
 	Priority             string `json:"priority" binding:"required,oneof=Low Medium High Critical"`
@@ -27,5 +33,6 @@ type Issue struct {
 	Actual_Behavior    string `json:"actual_behavior"`
 	Steps_To_Reproduce string `json:"steps_to_reproduce"`
 
+	// Code Snippets
 	Code_Snippets []Snippets `json:"code_snippets" gorm:"foreignKey:IssueID"`
 }
